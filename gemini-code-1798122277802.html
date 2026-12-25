@@ -1,0 +1,281 @@
+<!doctype html>
+<html lang="ja">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Dump</title>
+  <style>
+    :root {
+      --bg: #f6f5f0;
+      --surface: #ffffff;
+      --fg: #111110;
+      --muted: #5c5a52;
+      --line: #cfccc2;
+      --line-soft: #dedbd2;
+      --danger: #a61b1b;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      background: var(--bg);
+      color: var(--fg);
+      font-family: -apple-system, BlinkMacSystemFont, "Hiragino Sans", "Yu Gothic", sans-serif;
+      display: flex;
+      flex-direction: column;
+      height: 100dvh;
+    }
+    header {
+      border-bottom: 1px solid var(--line);
+      background: var(--surface);
+    }
+    .header-inner {
+      max-width: 680px;
+      margin: 0 auto;
+      padding: 10px 16px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--fg);
+    }
+    #status {
+      font-size: 11px;
+      font-weight: 500;
+      color: var(--muted);
+    }
+    #stream-wrap {
+      flex: 1;
+      overflow-y: auto;
+      width: 100%;
+    }
+    #stream {
+      max-width: 680px;
+      margin: 0 auto;
+      padding: 8px 16px 24px;
+      display: none;
+    }
+    #stream.visible { display: block; }
+    .date-divider {
+      margin: 16px 0 6px;
+      padding-bottom: 4px;
+      border-bottom: 1.5px solid var(--line);
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--muted);
+      letter-spacing: 0.04em;
+    }
+    .row {
+      display: flex;
+      align-items: baseline;
+      gap: 10px;
+      padding: 7px 0;
+      border-bottom: 1px solid var(--line-soft);
+      touch-action: pan-y;
+      transition: transform 0.15s ease, opacity 0.15s ease;
+    }
+    .row-text {
+      flex: 1;
+      font-size: 15px;
+      font-weight: 500;
+      line-height: 1.45;
+      white-space: pre-wrap;
+      word-break: break-word;
+      color: var(--fg);
+    }
+    .row-time {
+      font-size: 11px;
+      color: var(--muted);
+      flex-shrink: 0;
+      font-variant-numeric: tabular-nums;
+    }
+    .row-del {
+      background: none;
+      border: 1px solid transparent;
+      border-radius: 4px;
+      color: var(--muted);
+      cursor: pointer;
+      font-size: 14px;
+      line-height: 1;
+      padding: 2px 6px;
+    }
+    .row-del:hover {
+      color: var(--danger);
+      border-color: var(--line);
+      background: var(--surface);
+    }
+    .footer-wrap {
+      border-top: 1px solid var(--line);
+      background: var(--surface);
+    }
+    form {
+      max-width: 680px;
+      margin: 0 auto;
+      padding: 10px 12px;
+      display: flex;
+      gap: 8px;
+      align-items: flex-end;
+    }
+    textarea {
+      flex: 1;
+      resize: none;
+      border: 1.5px solid var(--fg);
+      border-radius: 6px;
+      padding: 10px 12px;
+      font-size: 15px;
+      line-height: 1.4;
+      background: var(--surface);
+      color: var(--fg);
+      min-height: 44px;
+      max-height: 140px;
+      outline: none;
+    }
+    button[type="submit"] {
+      padding: 10px 16px;
+      border-radius: 6px;
+      border: 1.5px solid var(--fg);
+      background: var(--fg);
+      color: var(--surface);
+      font-size: 14px;
+      font-weight: 600;
+      cursor: pointer;
+      height: 44px;
+      flex-shrink: 0;
+    }
+    @media (min-width: 768px) {
+      #stream.desktop-open { display: block; }
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="header-inner">
+      <span>Dump</span>
+      <span id="status">ローカル</span>
+    </div>
+  </header>
+
+  <div id="stream-wrap">
+    <main id="stream" class="desktop-open"></main>
+  </div>
+
+  <div class="footer-wrap">
+    <form id="form">
+      <textarea id="input" rows="1" autofocus></textarea>
+      <button type="submit">送る</button>
+    </form>
+  </div>
+
+  <script>
+    const LOCAL_KEY = 'dump_proto_v2';
+    const streamWrapEl = document.getElementById('stream-wrap');
+    const streamEl = document.getElementById('stream');
+    const formEl = document.getElementById('form');
+    const inputEl = document.getElementById('input');
+
+    let items = [];
+    let revealed = false;
+
+    function loadLocal() {
+      try { items = JSON.parse(localStorage.getItem(LOCAL_KEY) || '[]'); } catch { items = []; }
+    }
+    function saveLocal() {
+      localStorage.setItem(LOCAL_KEY, JSON.stringify(items));
+    }
+
+    function addItem(text) {
+      items.push({ id: crypto.randomUUID(), text, createdAt: new Date().toISOString() });
+      revealed = true;
+      saveLocal();
+      render();
+    }
+
+    function deleteItem(id) {
+      items = items.filter(x => x.id !== id);
+      saveLocal();
+      render();
+    }
+
+    function fmtDate(iso) {
+      const d = new Date(iso);
+      return `${d.getMonth() + 1}/${d.getDate()}`;
+    }
+    function fmtTime(iso) {
+      const d = new Date(iso);
+      return `${String(d.getHours()).padStart(2, '0')}:${String(d.getMinutes()).padStart(2, '0')}`;
+    }
+
+    function render() {
+      const isDesktop = window.matchMedia('(min-width: 768px)').matches;
+      streamEl.classList.toggle('visible', revealed);
+      if (!revealed && !isDesktop) return;
+
+      streamEl.innerHTML = '';
+      let lastDate = '';
+      for (const item of items) {
+        const dk = fmtDate(item.createdAt);
+        if (dk !== lastDate) {
+          const div = document.createElement('div');
+          div.className = 'date-divider';
+          div.textContent = dk;
+          streamEl.appendChild(div);
+          lastDate = dk;
+        }
+        const row = document.createElement('div');
+        row.className = 'row';
+
+        let startX = 0;
+        row.addEventListener('touchstart', e => { startX = e.touches[0].clientX; }, { passive: true });
+        row.addEventListener('touchmove', e => {
+          const dx = e.touches[0].clientX - startX;
+          if (dx < 0) row.style.transform = `translateX(${Math.max(dx, -120)}px)`;
+        }, { passive: true });
+        row.addEventListener('touchend', e => {
+          const dx = e.changedTouches[0].clientX - startX;
+          row.style.transform = '';
+          if (dx < -70) deleteItem(item.id);
+        });
+
+        const txt = document.createElement('span');
+        txt.className = 'row-text';
+        txt.textContent = item.text;
+
+        const tm = document.createElement('span');
+        tm.className = 'row-time';
+        tm.textContent = fmtTime(item.createdAt);
+
+        const del = document.createElement('button');
+        del.className = 'row-del';
+        del.type = 'button';
+        del.textContent = '×';
+        del.onclick = () => deleteItem(item.id);
+
+        row.append(txt, tm, del);
+        streamEl.appendChild(row);
+      }
+      streamWrapEl.scrollTop = streamWrapEl.scrollHeight;
+    }
+
+    formEl.addEventListener('submit', e => {
+      e.preventDefault();
+      const text = inputEl.value.trim();
+      if (!text) return;
+      inputEl.value = '';
+      inputEl.style.height = 'auto';
+      addItem(text);
+    });
+
+    inputEl.addEventListener('keydown', e => {
+      if (e.key === 'Enter' && !e.shiftKey && !e.isComposing) {
+        e.preventDefault();
+        formEl.requestSubmit();
+      }
+    });
+
+    window.addEventListener('resize', render);
+
+    loadLocal();
+    render();
+  </script>
+</body>
+</html>
