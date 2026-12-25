@@ -477,4 +477,392 @@
       </div>
 
       <div class="panel-section">
-        <div class="panel-
+        <div class="panel-title">
+          <span>ゴミ箱</span>
+          <button type="button" id="empty-trash" class="mini-btn" style="display:none;">空にする</button>
+        </div>
+        <div id="trash-list" class="mini-list"></div>
+      </div>
+
+      <div class="panel-section">
+        <div class="panel-title"><span>設定</span></div>
+        <div class="theme-grid" id="theme-grid">
+          <button type="button" class="theme-btn" data-set-theme="navy" style="background:#1d4ed8;" title="ネイビー"></button>
+          <button type="button" class="theme-btn" data-set-theme="forest" style="background:#15803d;" title="フォレスト"></button>
+          <button type="button" class="theme-btn" data-set-theme="amber" style="background:#c2410c;" title="アンバー"></button>
+          <button type="button" class="theme-btn" data-set-theme="dark" style="background:#18181b; border-color:#52525b;" title="ダーク"></button>
+        </div>
+        <div class="setting-row">
+          <span>自動消失</span>
+          <select id="ttl-select">
+            <option value="3">3日</option>
+            <option value="7">7日</option>
+            <option value="14">14日</option>
+            <option value="30">30日</option>
+          </select>
+        </div>
+      </div>
+    </aside>
+
+    <div class="main-col">
+      <header>
+        <span class="today-label" id="today-label"></span>
+        <div class="header-actions">
+          <button type="button" class="icon-btn" id="layout-toggle">案Bへ切替</button>
+          <button type="button" class="icon-btn" id="menu-btn">管理</button>
+        </div>
+      </header>
+
+      <div id="stream-wrap">
+        <main id="stream" class="desktop-open"></main>
+      </div>
+
+      <div class="footer-wrap">
+        <form id="form">
+          <textarea id="input" rows="1" autofocus></textarea>
+          <button type="submit" aria-label="送信">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
+              <line x1="22" y1="2" x2="11" y2="13"></line>
+              <polygon points="22 2 15 22 11 13 2 9 22 2"></polygon>
+            </svg>
+          </button>
+        </form>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const KEY_ITEMS = 'dump_items_v3';
+    const KEY_TRASH = 'dump_trash_v3';
+    const KEY_PREFS = 'dump_prefs_v3';
+    const SWIPE_THRESHOLD = 48;
+
+    const streamWrapEl = document.getElementById('stream-wrap');
+    const streamEl = document.getElementById('stream');
+    const formEl = document.getElementById('form');
+    const inputEl = document.getElementById('input');
+    const sidebarEl = document.getElementById('sidebar');
+    const overlayEl = document.getElementById('overlay');
+    const menuBtn = document.getElementById('menu-btn');
+    const layoutToggle = document.getElementById('layout-toggle');
+    const searchInput = document.getElementById('search-input');
+    const expiringListEl = document.getElementById('expiring-list');
+    const clearExpiringBtn = document.getElementById('clear-expiring');
+    const trashListEl = document.getElementById('trash-list');
+    const emptyTrashBtn = document.getElementById('empty-trash');
+    const ttlSelect = document.getElementById('ttl-select');
+
+    let items = [];
+    let trash = [];
+    let prefs = { theme: 'navy', layout: 'split', ttlDays: 7 };
+    let revealed = false;
+
+    // 今日の日付を左上に表示
+    const now = new Date();
+    const wdays = ['日', '月', '火', '水', '木', '金', '土'];
+    document.getElementById('today-label').textContent =
+      `${now.getMonth() + 1}/${now.getDate()} (${wdays[now.getDay()]})`;
+
+    function loadAll() {
+      try { items = JSON.parse(localStorage.getItem(KEY_ITEMS) || '[]'); } catch { items = []; }
+      try { trash = JSON.parse(localStorage.getItem(KEY_TRASH) || '[]'); } catch { trash = []; }
+      try { prefs = Object.assign(prefs, JSON.parse(localStorage.getItem(KEY_PREFS) || '{}')); } catch {}
+      purgeExpired();
+      applyPrefs();
+    }
+
+    function saveAll() {
+      localStorage.setItem(KEY_ITEMS, JSON.stringify(items));
+      localStorage.setItem(KEY_TRASH, JSON.stringify(trash));
+      localStorage.setItem(KEY_PREFS, JSON.stringify(prefs));
+    }
+
+    function applyPrefs() {
+      document.documentElement.dataset.theme = prefs.theme;
+      document.documentElement.dataset.layout = prefs.layout;
+      ttlSelect.value = String(prefs.ttlDays);
+      layoutToggle.textContent = prefs.layout === 'split' ? '1枚表示(案B)' : '2ペイン(案A)';
+      document.querySelectorAll('.theme-btn').forEach(btn => {
+        btn.classList.toggle('active', btn.dataset.setTheme === prefs.theme);
+      });
+    }
+
+    // 期限切れを自動でゴミ箱へ
+    function purgeExpired() {
+      const limitMs = prefs.ttlDays * 86400000;
+      const nowMs = Date.now();
+      const alive = [];
+      for (const item of items) {
+        if (nowMs - new Date(item.createdAt).getTime() >= limitMs) {
+          trash.unshift(item);
+        } else {
+          alive.push(item);
+        }
+      }
+      items = alive;
+      saveAll();
+    }
+
+    // 表記揺れ吸収（ひらがな・半角統一）
+    function norm(str) {
+      return str.toLowerCase()
+        .replace(/[ァ-ン]/g, s => String.fromCharCode(s.charCodeAt(0) - 0x60))
+        .normalize('NFKC');
+    }
+
+    function addItem(text) {
+      items.push({ id: crypto.randomUUID(), text, createdAt: new Date().toISOString() });
+      revealed = true;
+      saveAll();
+      render();
+    }
+
+    function moveToTrash(id) {
+      const target = items.find(x => x.id === id);
+      if (target) trash.unshift(target);
+      items = items.filter(x => x.id !== id);
+      saveAll();
+      render();
+    }
+
+    function restoreItem(id) {
+      const target = trash.find(x => x.id === id);
+      if (target) {
+        target.createdAt = new Date().toISOString(); // 復元時に寿命リセット
+        items.push(target);
+      }
+      trash = trash.filter(x => x.id !== id);
+      saveAll();
+      render();
+    }
+
+    function fmtDate(iso) {
+      const d = new Date(iso);
+      return `${d.getMonth() + 1}/${d.getDate()}`;
+    }
+    function fmtTime(iso) {
+      const d = new Date(iso);
+      return `${String(d.getHours()).padStart(2, '0')}:${String(d.getMinutes()).padStart(2, '0')}`;
+    }
+
+    function getExpiringItems() {
+      const limitMs = prefs.ttlDays * 86400000;
+      const warnMs = 2 * 86400000; // 残り2日以内
+      const nowMs = Date.now();
+      return items.filter(item => {
+        const remain = limitMs - (nowMs - new Date(item.createdAt).getTime());
+        return remain > 0 && remain <= warnMs;
+      });
+    }
+
+    function renderSidePanels() {
+      // もうすぐ消える
+      const exp = getExpiringItems();
+      expiringListEl.innerHTML = '';
+      clearExpiringBtn.style.display = exp.length ? 'inline-block' : 'none';
+      if (!exp.length) {
+        expiringListEl.innerHTML = '<div class="empty-msg">該当なし</div>';
+      } else {
+        for (const item of exp) {
+          const el = document.createElement('div');
+          el.className = 'mini-item';
+          el.innerHTML = `<span class="mini-text"></span>`;
+          el.querySelector('.mini-text').textContent = item.text;
+          const b = document.createElement('button');
+          b.className = 'mini-btn';
+          b.textContent = '消す';
+          b.onclick = () => moveToTrash(item.id);
+          el.appendChild(b);
+          expiringListEl.appendChild(el);
+        }
+      }
+
+      // ゴミ箱
+      trashListEl.innerHTML = '';
+      emptyTrashBtn.style.display = trash.length ? 'inline-block' : 'none';
+      if (!trash.length) {
+        trashListEl.innerHTML = '<div class="empty-msg">空です</div>';
+      } else {
+        for (const item of trash.slice(0, 20)) {
+          const el = document.createElement('div');
+          el.className = 'mini-item';
+          el.innerHTML = `<span class="mini-text"></span>`;
+          el.querySelector('.mini-text').textContent = item.text;
+          const b = document.createElement('button');
+          b.className = 'mini-btn';
+          b.textContent = '戻す';
+          b.onclick = () => restoreItem(item.id);
+          el.appendChild(b);
+          trashListEl.appendChild(el);
+        }
+      }
+    }
+
+    function render() {
+      renderSidePanels();
+
+      const isDesktop = window.matchMedia('(min-width: 768px)').matches;
+      const q = norm(searchInput.value.trim());
+      const showStream = revealed || isDesktop || q.length > 0;
+      streamEl.classList.toggle('visible', showStream);
+      if (!showStream) return;
+
+      const filtered = q
+        ? items.filter(x => norm(x.text).includes(q))
+        : items;
+
+      streamEl.innerHTML = '';
+      let lastDate = '';
+      for (const item of filtered) {
+        const dk = fmtDate(item.createdAt);
+        if (dk !== lastDate) {
+          const div = document.createElement('div');
+          div.className = 'date-divider';
+          const span = document.createElement('span');
+          span.textContent = dk;
+          div.appendChild(span);
+          streamEl.appendChild(div);
+          lastDate = dk;
+        }
+
+        const wrap = document.createElement('div');
+        wrap.className = 'row-wrap';
+
+        const bg = document.createElement('div');
+        bg.className = 'swipe-bg';
+        bg.innerHTML = '<span>消す</span><span>消す</span>';
+
+        const row = document.createElement('div');
+        row.className = 'row';
+
+        let startX = 0, startY = 0, isHorizontal = null, currentDx = 0;
+
+        row.addEventListener('touchstart', e => {
+          startX = e.touches[0].clientX;
+          startY = e.touches[0].clientY;
+          isHorizontal = null;
+          currentDx = 0;
+          row.classList.add('dragging');
+        }, { passive: true });
+
+        row.addEventListener('touchmove', e => {
+          const dx = e.touches[0].clientX - startX;
+          const dy = e.touches[0].clientY - startY;
+          if (isHorizontal === null && (Math.abs(dx) > 6 || Math.abs(dy) > 6)) {
+            isHorizontal = Math.abs(dx) > Math.abs(dy);
+          }
+          if (!isHorizontal) return;
+
+          const sign = dx >= 0 ? 1 : -1;
+          const abs = Math.abs(dx);
+          const damped = abs <= SWIPE_THRESHOLD
+            ? abs
+            : SWIPE_THRESHOLD + (abs - SWIPE_THRESHOLD) * 0.35;
+          currentDx = sign * Math.min(damped, 110);
+
+          row.style.transform = `translateX(${currentDx}px)`;
+          wrap.classList.toggle('ready-delete', abs >= SWIPE_THRESHOLD);
+        }, { passive: true });
+
+        row.addEventListener('touchend', () => {
+          row.classList.remove('dragging');
+          if (Math.abs(currentDx) >= SWIPE_THRESHOLD) {
+            const dir = currentDx >= 0 ? 1 : -1;
+            row.style.transform = `translateX(${dir * 100}%)`;
+            row.style.opacity = '0';
+            setTimeout(() => moveToTrash(item.id), 160);
+          } else {
+            row.style.transform = '';
+            wrap.classList.remove('ready-delete');
+          }
+        });
+
+        const tm = document.createElement('span');
+        tm.className = 'row-time';
+        tm.textContent = fmtTime(item.createdAt);
+
+        const txt = document.createElement('span');
+        txt.className = 'row-text';
+        txt.textContent = item.text;
+
+        const del = document.createElement('button');
+        del.className = 'row-del';
+        del.type = 'button';
+        del.textContent = '×';
+        del.onclick = () => moveToTrash(item.id);
+
+        row.append(tm, txt, del);
+        wrap.append(bg, row);
+        streamEl.appendChild(wrap);
+      }
+      streamWrapEl.scrollTop = streamWrapEl.scrollHeight;
+    }
+
+    // イベント類
+    formEl.addEventListener('submit', e => {
+      e.preventDefault();
+      const text = inputEl.value.trim();
+      if (!text) return;
+      inputEl.value = '';
+      inputEl.style.height = 'auto';
+      addItem(text);
+    });
+
+    inputEl.addEventListener('keydown', e => {
+      if (e.key === 'Enter' && !e.shiftKey && !e.isComposing) {
+        e.preventDefault();
+        formEl.requestSubmit();
+      }
+    });
+
+    function toggleDrawer(open) {
+      sidebarEl.classList.toggle('open', open);
+      overlayEl.classList.toggle('open', open);
+    }
+    menuBtn.onclick = () => toggleDrawer(true);
+    overlayEl.onclick = () => toggleDrawer(false);
+
+    layoutToggle.onclick = () => {
+      prefs.layout = prefs.layout === 'split' ? 'card' : 'split';
+      saveAll();
+      applyPrefs();
+    };
+
+    document.getElementById('theme-grid').addEventListener('click', e => {
+      const btn = e.target.closest('.theme-btn');
+      if (!btn) return;
+      prefs.theme = btn.dataset.setTheme;
+      saveAll();
+      applyPrefs();
+    });
+
+    ttlSelect.onchange = () => {
+      prefs.ttlDays = Number(ttlSelect.value);
+      purgeExpired();
+      render();
+    };
+
+    clearExpiringBtn.onclick = () => {
+      const expIds = new Set(getExpiringItems().map(x => x.id));
+      for (const item of items) {
+        if (expIds.has(item.id)) trash.unshift(item);
+      }
+      items = items.filter(x => !expIds.has(x.id));
+      saveAll();
+      render();
+    };
+
+    emptyTrashBtn.onclick = () => {
+      trash = [];
+      saveAll();
+      render();
+    };
+
+    searchInput.addEventListener('input', render);
+    window.addEventListener('resize', render);
+
+    loadAll();
+    render();
+  </script>
+</body>
+</html>
