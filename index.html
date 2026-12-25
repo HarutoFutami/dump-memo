@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="ja" data-theme="navy" data-layout="split">
+<html lang="ja" data-theme="navy">
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover" />
@@ -8,556 +8,514 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=BIZ+UDPGothic:wght@400;700&display=swap" rel="stylesheet">
   <style>
-    /* しっかり発色する4テーマ */
+    /* 8テーマ定義 */
     :root, [data-theme="navy"] {
-      --outer-bg: #1e293b;
-      --bg: #eef2f6;
-      --surface: #ffffff;
-      --panel-bg: #f8fafc;
-      --fg: #0f172a;
-      --muted: #475569;
-      --accent: #1d4ed8;
-      --accent-hover: #1e40af;
-      --accent-soft: #dbeafe;
-      --line: #cbd5e1;
-      --line-soft: #dce3ec;
-      --danger: #dc2626;
-      --danger-soft: #f87171;
+      --bg: #eef2f6; --surface: #ffffff; --panel-bg: #f8fafc;
+      --fg: #0f172a; --muted: #475569;
+      --accent: #1d4ed8; --accent-hover: #1e40af; --accent-soft: #dbeafe;
+      --line: #cbd5e1; --line-soft: #dce3ec;
+      --danger: #dc2626; --danger-soft: #f87171;
     }
     [data-theme="forest"] {
-      --outer-bg: #14261c;
-      --bg: #edf3ef;
-      --surface: #ffffff;
-      --panel-bg: #f4f8f5;
-      --fg: #112218;
-      --muted: #3f5c4a;
-      --accent: #15803d;
-      --accent-hover: #166534;
-      --accent-soft: #dcfce7;
-      --line: #b7cfc0;
-      --line-soft: #d2e2d8;
-      --danger: #dc2626;
-      --danger-soft: #f87171;
+      --bg: #edf3ef; --surface: #ffffff; --panel-bg: #f4f8f5;
+      --fg: #112218; --muted: #3f5c4a;
+      --accent: #15803d; --accent-hover: #166534; --accent-soft: #dcfce7;
+      --line: #b7cfc0; --line-soft: #d2e2d8;
+      --danger: #dc2626; --danger-soft: #f87171;
     }
-    [data-theme="amber"] {
-      --outer-bg: #291d14;
-      --bg: #f5efe8;
-      --surface: #ffffff;
-      --panel-bg: #faf6f1;
-      --fg: #23170f;
-      --muted: #6b5241;
-      --accent: #c2410c;
-      --accent-hover: #9a3412;
-      --accent-soft: #ffedd5;
-      --line: #d6c3b3;
-      --line-soft: #e6d8cc;
-      --danger: #dc2626;
-      --danger-soft: #f87171;
+    [data-theme="terracotta"] {
+      --bg: #f5efe8; --surface: #ffffff; --panel-bg: #faf6f1;
+      --fg: #23170f; --muted: #6b5241;
+      --accent: #c2410c; --accent-hover: #9a3412; --accent-soft: #ffedd5;
+      --line: #d6c3b3; --line-soft: #e6d8cc;
+      --danger: #dc2626; --danger-soft: #f87171;
     }
-    [data-theme="dark"] {
-      --outer-bg: #09090b;
-      --bg: #18181b;
-      --surface: #27272a;
-      --panel-bg: #202024;
-      --fg: #f4f4f5;
-      --muted: #a1a1aa;
-      --accent: #3b82f6;
-      --accent-hover: #2563eb;
-      --accent-soft: #1e3a8a;
-      --line: #3f3f46;
-      --line-soft: #2e2e33;
-      --danger: #ef4444;
-      --danger-soft: #991b1b;
+    [data-theme="burgundy"] {
+      --bg: #f5eef0; --surface: #ffffff; --panel-bg: #faf5f7;
+      --fg: #261018; --muted: #6e4553;
+      --accent: #9f1239; --accent-hover: #881337; --accent-soft: #ffe4e6;
+      --line: #d8bfc7; --line-soft: #e8d5db;
+      --danger: #dc2626; --danger-soft: #f87171;
+    }
+    [data-theme="teal"] {
+      --bg: #ebf4f4; --surface: #ffffff; --panel-bg: #f3f9f9;
+      --fg: #0d2224; --muted: #3b5f63;
+      --accent: #0f766e; --accent-hover: #115e59; --accent-soft: #ccfbf1;
+      --line: #b3cfd1; --line-soft: #cee2e3;
+      --danger: #dc2626; --danger-soft: #f87171;
+    }
+    [data-theme="slate"] {
+      --bg: #eceef2; --surface: #ffffff; --panel-bg: #f4f5f7;
+      --fg: #181c24; --muted: #525b6c;
+      --accent: #334155; --accent-hover: #1e293b; --accent-soft: #e2e8f0;
+      --line: #c4cad4; --line-soft: #d9dde4;
+      --danger: #dc2626; --danger-soft: #f87171;
+    }
+    [data-theme="charcoal"] {
+      --bg: #18181b; --surface: #27272a; --panel-bg: #202024;
+      --fg: #f4f4f5; --muted: #a1a1aa;
+      --accent: #3b82f6; --accent-hover: #2563eb; --accent-soft: #1e3a8a;
+      --line: #3f3f46; --line-soft: #2e2e33;
+      --danger: #ef4444; --danger-soft: #991b1b;
+    }
+    [data-theme="midnight"] {
+      --bg: #0f172a; --surface: #1e293b; --panel-bg: #151f33;
+      --fg: #f1f5f9; --muted: #94a3b8;
+      --accent: #38bdf8; --accent-hover: #0ea5e9; --accent-soft: #0c4a6e;
+      --line: #334155; --line-soft: #243146;
+      --danger: #f87171; --danger-soft: #991b1b;
     }
 
     * { box-sizing: border-box; }
     html, body {
-      margin: 0;
-      padding: 0;
-      width: 100%;
-      max-width: 100%;
-      height: 100dvh;
-      overflow: hidden;
-      overscroll-behavior-x: none;
-      background: var(--outer-bg);
-      color: var(--fg);
+      margin: 0; padding: 0;
+      width: 100%; max-width: 100%; height: 100dvh;
+      overflow: hidden; overscroll-behavior-x: none;
+      background: var(--bg); color: var(--fg);
       font-family: "BIZ UDPGothic", -apple-system, BlinkMacSystemFont, "Hiragino Sans", sans-serif;
     }
+    body { display: flex; flex-direction: column; }
 
-    /* 全体コンテナ */
-    .app-shell {
-      display: flex;
-      width: 100%;
-      height: 100%;
-      margin: 0 auto;
-      background: var(--bg);
-    }
-
-    /* サイドパネル（スマホはドロワー、PC案Aは左固定、PC案Bはドロワー） */
-    .sidebar {
-      position: fixed;
-      inset: 0 auto 0 0;
-      width: 300px;
-      max-width: 85vw;
-      background: var(--panel-bg);
-      border-right: 1.5px solid var(--line);
-      display: flex;
-      flex-direction: column;
-      z-index: 30;
-      transform: translateX(-100%);
-      transition: transform 0.2s ease;
-      overflow-y: auto;
-      padding: 14px;
-      gap: 16px;
-    }
-    .sidebar.open { transform: translateX(0); }
-
-    .overlay {
-      position: fixed;
-      inset: 0;
-      background: rgba(0, 0, 0, 0.45);
-      z-index: 25;
-      display: none;
-    }
-    .overlay.open { display: block; }
-
-    .panel-section {
-      background: var(--surface);
-      border: 1.5px solid var(--line);
-      border-radius: 8px;
-      padding: 10px 12px;
-    }
-    .panel-title {
-      font-size: 12px;
-      font-weight: 700;
-      color: var(--muted);
-      margin: 0 0 8px;
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-    }
-    .search-input {
-      width: 100%;
-      padding: 8px 10px;
-      font-size: 14px;
-      border: 1.5px solid var(--line);
-      border-radius: 6px;
-      background: var(--bg);
-      color: var(--fg);
-      outline: none;
-      font-family: inherit;
-    }
-    .search-input:focus { border-color: var(--accent); }
-
-    .mini-list {
-      display: flex;
-      flex-direction: column;
-      gap: 6px;
-      max-height: 160px;
-      overflow-y: auto;
-      font-size: 13px;
-    }
-    .mini-item {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      gap: 6px;
-      padding: 4px 0;
-      border-bottom: 1px solid var(--line-soft);
-    }
-    .mini-item:last-child { border-bottom: none; }
-    .mini-text {
-      flex: 1;
-      overflow: hidden;
-      text-overflow: ellipsis;
-      white-space: nowrap;
-    }
-    .mini-btn {
-      background: none;
-      border: 1px solid var(--line);
-      border-radius: 4px;
-      color: var(--muted);
-      font-size: 11px;
-      padding: 2px 6px;
-      cursor: pointer;
-      flex-shrink: 0;
-    }
-    .mini-btn:hover { border-color: var(--accent); color: var(--accent); }
-    .danger-btn {
-      background: var(--danger);
-      color: #fff;
-      border: none;
-      border-radius: 4px;
-      font-size: 11px;
-      font-weight: 700;
-      padding: 3px 8px;
-      cursor: pointer;
-    }
-    .empty-msg { font-size: 12px; color: var(--muted); }
-
-    /* テーマ選択 */
-    .theme-grid {
-      display: grid;
-      grid-template-columns: repeat(4, 1fr);
-      gap: 6px;
-    }
-    .theme-btn {
-      height: 28px;
-      border-radius: 6px;
-      border: 2px solid transparent;
-      cursor: pointer;
-    }
-    .theme-btn.active { border-color: var(--fg); transform: scale(1.05); }
-    .setting-row {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      font-size: 13px;
-      margin-top: 10px;
-    }
-    .setting-row select {
-      padding: 4px 8px;
-      border-radius: 6px;
-      border: 1.5px solid var(--line);
-      background: var(--bg);
-      color: var(--fg);
-      font-family: inherit;
-    }
-
-    /* メインカラム */
-    .main-col {
-      flex: 1;
-      display: flex;
-      flex-direction: column;
-      height: 100%;
-      min-width: 0;
-      background: var(--bg);
-    }
-
+    /* ヘッダ */
     header {
       background: var(--surface);
       border-bottom: 1.5px solid var(--line);
-      padding: 10px 14px;
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
       flex-shrink: 0;
+      z-index: 15;
     }
-    .today-label {
-      font-size: 13px;
-      font-weight: 700;
-      color: var(--muted);
+    .header-bar {
+      padding: 10px 16px;
+      display: flex; justify-content: space-between; align-items: center;
+      gap: 10px; min-height: 50px;
     }
-    .header-actions {
-      display: flex;
-      gap: 8px;
-      align-items: center;
-    }
+    .today-label { font-size: 13px; font-weight: 700; color: var(--muted); }
+    .header-actions { display: flex; gap: 6px; align-items: center; }
     .icon-btn {
-      background: var(--bg);
-      border: 1.5px solid var(--line);
-      color: var(--fg);
-      border-radius: 6px;
-      padding: 5px 10px;
-      font-size: 12px;
-      font-weight: 700;
-      cursor: pointer;
-      display: inline-flex;
-      align-items: center;
-      gap: 4px;
-      font-family: inherit;
+      position: relative;
+      width: 34px; height: 34px;
+      background: transparent; border: 1.5px solid transparent;
+      color: var(--muted); border-radius: 8px; cursor: pointer;
+      display: inline-flex; align-items: center; justify-content: center;
+      transition: background-color 0.15s, color 0.15s;
     }
-    .icon-btn:hover { border-color: var(--accent); color: var(--accent); }
-    #layout-toggle { display: none; }
-
-    #stream-wrap {
-      flex: 1;
-      overflow-y: auto;
-      overflow-x: hidden;
-      width: 100%;
-      -webkit-overflow-scrolling: touch;
-    }
-    #stream {
-      padding: 8px 14px 24px;
+    .icon-btn:hover { background: var(--bg); color: var(--fg); }
+    .icon-btn.active { background: var(--bg); color: var(--accent); border-color: var(--line); }
+    .badge {
+      position: absolute; top: 2px; right: 2px;
+      min-width: 15px; height: 15px; padding: 0 4px;
+      border-radius: 999px; background: var(--danger); color: #fff;
+      font-size: 10px; font-weight: 700; line-height: 15px; text-align: center;
       display: none;
     }
+    .badge.show { display: block; }
+
+    /* 展開式検索バー */
+    .search-bar { display: none; padding: 0 16px 10px; gap: 8px; align-items: center; }
+    .search-bar.open { display: flex; }
+    .search-input {
+      flex: 1; padding: 8px 12px; font-size: 16px;
+      border: 1.5px solid var(--accent); border-radius: 8px;
+      background: var(--bg); color: var(--fg); outline: none; font-family: inherit;
+    }
+    .close-btn {
+      background: none; border: none; color: var(--muted);
+      font-size: 19px; cursor: pointer; padding: 2px 8px; line-height: 1;
+    }
+    .close-btn:hover { color: var(--fg); }
+
+    /* スマホ用：もうすぐ消えるドロップダウン */
+    .expiring-mobile-sheet {
+      display: none;
+      background: var(--panel-bg);
+      border-bottom: 1.5px solid var(--line);
+      padding: 10px 16px 12px;
+    }
+    .expiring-mobile-sheet.open { display: block; }
+
+    /* メインワークスペース */
+    .workspace {
+      flex: 1;
+      display: flex;
+      min-height: 0;
+      width: 100%;
+      position: relative;
+    }
+
+    /* PC用：左側の控えめな「もうすぐ消える」枠 */
+    .left-dock {
+      display: none;
+      width: 260px;
+      flex-shrink: 0;
+      padding: 16px 0 16px 20px;
+      align-items: flex-start;
+    }
+    .expiring-card {
+      width: 100%;
+      background: var(--surface);
+      border: 1.5px solid var(--line);
+      border-radius: 10px;
+      padding: 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      max-height: calc(100dvh - 160px);
+    }
+    .card-head {
+      display: flex; justify-content: space-between; align-items: center;
+      font-size: 12px; font-weight: 700; color: var(--muted);
+    }
+
+    /* メモストリーム */
+    #stream-wrap {
+      flex: 1; overflow-y: auto; overflow-x: hidden;
+      width: 100%; -webkit-overflow-scrolling: touch;
+    }
+    #stream { padding: 8px 18px 24px; display: none; }
     #stream.visible { display: block; }
 
-    .date-divider {
-      margin: 16px 0 8px;
-      text-align: center;
-      position: relative;
-    }
+    .date-divider { margin: 16px 0 8px; text-align: center; position: relative; }
     .date-divider::before {
-      content: "";
-      position: absolute;
-      left: 0;
-      right: 0;
-      top: 50%;
-      height: 1.5px;
-      background: var(--line);
-      z-index: 0;
+      content: ""; position: absolute; left: 0; right: 0; top: 50%;
+      height: 1.5px; background: var(--line); z-index: 0;
     }
     .date-divider span {
-      position: relative;
-      z-index: 1;
-      background: var(--bg);
-      padding: 2px 10px;
-      font-size: 11px;
-      font-weight: 700;
-      color: var(--muted);
+      position: relative; z-index: 1; background: var(--bg);
+      padding: 2px 10px; font-size: 11px; font-weight: 700; color: var(--muted);
     }
 
     .row-wrap {
-      position: relative;
-      overflow: hidden;
+      position: relative; overflow: hidden;
       border-bottom: 1px solid var(--line-soft);
       background: var(--danger-soft);
       transition: background-color 0.12s ease;
     }
     .row-wrap.ready-delete { background: var(--danger); }
     .swipe-bg {
-      position: absolute;
-      inset: 0;
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      padding: 0 16px;
-      font-size: 12px;
-      font-weight: 700;
-      color: #ffffff;
-      pointer-events: none;
-      user-select: none;
+      position: absolute; inset: 0;
+      display: flex; justify-content: space-between; align-items: center;
+      padding: 0 16px; font-size: 12px; font-weight: 700; color: #fff;
+      pointer-events: none; user-select: none;
     }
 
     .row {
-      position: relative;
-      z-index: 1;
-      background: var(--bg);
-      display: flex;
-      justify-content: flex-end;
-      align-items: baseline;
-      gap: 8px;
-      padding: 9px 4px;
-      touch-action: pan-y;
-      will-change: transform;
+      position: relative; z-index: 1; background: var(--bg);
+      display: flex; justify-content: flex-end; align-items: baseline;
+      gap: 10px; padding: 10px 4px;
+      touch-action: pan-y; will-change: transform;
       transition: transform 0.18s cubic-bezier(0.2, 0.8, 0.2, 1), opacity 0.18s ease;
     }
     .row.dragging { transition: none; }
-    .row-time {
-      font-size: 11px;
-      color: var(--muted);
-      flex-shrink: 0;
-      font-variant-numeric: tabular-nums;
-    }
+    .row-time { font-size: 11px; color: var(--muted); flex-shrink: 0; font-variant-numeric: tabular-nums; }
     .row-text {
-      font-size: 15px;
-      font-weight: 400;
-      line-height: 1.55;
-      letter-spacing: 0.02em;
-      white-space: pre-wrap;
-      word-break: break-word;
-      text-align: right;
-      color: var(--fg);
-      max-width: 82%;
+      font-size: 15px; font-weight: 400; line-height: 1.55; letter-spacing: 0.02em;
+      white-space: pre-wrap; word-break: break-word; text-align: right;
+      color: var(--fg); max-width: 82%;
     }
     .row-del {
-      display: none;
-      background: none;
-      border: none;
-      color: var(--muted);
-      cursor: pointer;
-      font-size: 15px;
-      line-height: 1;
-      padding: 2px 6px;
-      border-radius: 4px;
-      flex-shrink: 0;
+      display: none; background: none; border: none; color: var(--muted);
+      cursor: pointer; font-size: 15px; line-height: 1; padding: 2px 6px;
+      border-radius: 4px; flex-shrink: 0;
     }
     .row-del:hover { color: var(--danger); background: var(--surface); }
 
+    /* 下部入力欄 */
     .footer-wrap {
       border-top: 1.5px solid var(--line);
       background: var(--surface);
       padding-bottom: env(safe-area-inset-bottom);
       flex-shrink: 0;
     }
-    form {
-      padding: 10px 12px;
-      display: flex;
-      gap: 8px;
-      align-items: flex-end;
-    }
+    form { padding: 10px 16px; display: flex; gap: 8px; align-items: flex-end; }
     textarea {
-      flex: 1;
-      resize: none;
-      border: 1.5px solid var(--line);
-      border-radius: 8px;
-      padding: 10px 12px;
-      font-size: 16px;
-      line-height: 1.4;
-      background: var(--bg);
-      color: var(--fg);
-      min-height: 44px;
-      max-height: 140px;
-      outline: none;
-      font-family: inherit;
+      flex: 1; resize: none; border: 1.5px solid var(--line); border-radius: 8px;
+      padding: 10px 12px; font-size: 16px; line-height: 1.4;
+      background: var(--bg); color: var(--fg);
+      min-height: 44px; max-height: 140px; outline: none; font-family: inherit;
     }
-    textarea:focus {
-      border-color: var(--accent);
-      background: var(--surface);
-    }
+    textarea:focus { border-color: var(--accent); background: var(--surface); }
     button[type="submit"] {
-      width: 44px;
-      height: 44px;
-      border-radius: 8px;
-      border: none;
-      background: var(--accent);
-      color: #ffffff;
-      cursor: pointer;
-      flex-shrink: 0;
-      display: flex;
-      align-items: center;
-      justify-content: center;
+      width: 44px; height: 44px; border-radius: 8px; border: none;
+      background: var(--accent); color: #fff; cursor: pointer; flex-shrink: 0;
+      display: flex; align-items: center; justify-content: center;
     }
     button[type="submit"]:hover { background: var(--accent-hover); }
 
-    /* PCレイアウト（768px以上） */
+    /* 設定ドロワー */
+    .overlay {
+      position: fixed; inset: 0; background: rgba(0, 0, 0, 0.45);
+      z-index: 25; display: none;
+    }
+    .overlay.open { display: block; }
+    .drawer {
+      position: fixed; inset: 0 0 0 auto; width: 340px; max-width: 90vw;
+      background: var(--panel-bg); border-left: 1.5px solid var(--line);
+      z-index: 30; transform: translateX(100%); transition: transform 0.2s ease;
+      display: flex; flex-direction: column; overflow-y: auto;
+      padding: 16px; gap: 16px;
+    }
+    .drawer.open { transform: translateX(0); }
+    .drawer-head {
+      display: flex; justify-content: space-between; align-items: center;
+      font-size: 14px; font-weight: 700; padding-bottom: 8px;
+      border-bottom: 1.5px solid var(--line);
+    }
+    .panel-section {
+      background: var(--surface); border: 1.5px solid var(--line);
+      border-radius: 10px; padding: 12px;
+    }
+    .panel-title {
+      font-size: 12px; font-weight: 700; color: var(--muted);
+      margin: 0 0 10px; display: flex; justify-content: space-between; align-items: center;
+    }
+
+    /* スタイリッシュなテーマカード */
+    .theme-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 8px;
+    }
+    .theme-card {
+      display: flex; align-items: center; gap: 8px;
+      padding: 7px 9px; border-radius: 8px;
+      border: 1.5px solid var(--line);
+      background: var(--bg); color: var(--fg);
+      cursor: pointer; font-family: inherit; font-size: 12px; font-weight: 700;
+      text-align: left; transition: border-color 0.15s, transform 0.1s;
+    }
+    .theme-card:hover { border-color: var(--accent); }
+    .theme-card.active {
+      border-color: var(--accent);
+      box-shadow: 0 0 0 1px var(--accent);
+    }
+    .swatch {
+      width: 18px; height: 18px; border-radius: 50%; flex-shrink: 0;
+      border: 1px solid rgba(128,128,128,0.35);
+      background: linear-gradient(135deg, var(--sw-bg) 50%, var(--sw-ac) 50%);
+    }
+
+    /* 自動削除期間（プリセット＋カスタム） */
+    .ttl-pills { display: flex; flex-wrap: wrap; gap: 6px; }
+    .ttl-pill {
+      padding: 6px 10px; border-radius: 6px;
+      border: 1.5px solid var(--line);
+      background: var(--bg); color: var(--fg);
+      font-size: 12px; font-weight: 700; cursor: pointer; font-family: inherit;
+    }
+    .ttl-pill.active {
+      background: var(--accent); border-color: var(--accent); color: #fff;
+    }
+    .custom-ttl-row {
+      display: none; align-items: center; gap: 8px;
+      margin-top: 10px; padding-top: 10px;
+      border-top: 1px solid var(--line-soft);
+      font-size: 13px;
+    }
+    .custom-ttl-row.open { display: flex; }
+    .custom-ttl-input {
+      width: 76px; padding: 6px 8px; font-size: 15px;
+      border: 1.5px solid var(--line); border-radius: 6px;
+      background: var(--bg); color: var(--fg); font-family: inherit; text-align: right;
+      outline: none;
+    }
+    .custom-ttl-input:focus { border-color: var(--accent); }
+
+    /* ミニリスト共通 */
+    .mini-list {
+      display: flex; flex-direction: column; gap: 4px;
+      max-height: 200px; overflow-y: auto; font-size: 13px;
+    }
+    .mini-item {
+      display: flex; justify-content: space-between; align-items: center;
+      gap: 6px; padding: 5px 0; border-bottom: 1px solid var(--line-soft);
+    }
+    .mini-item:last-child { border-bottom: none; }
+    .mini-text { flex: 1; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    .mini-btn {
+      background: none; border: 1px solid var(--line); border-radius: 4px;
+      color: var(--muted); font-size: 11px; padding: 2px 6px; cursor: pointer; flex-shrink: 0;
+    }
+    .mini-btn:hover { border-color: var(--accent); color: var(--accent); }
+    .danger-btn {
+      background: var(--danger); color: #fff; border: none; border-radius: 4px;
+      font-size: 11px; font-weight: 700; padding: 3px 8px; cursor: pointer;
+    }
+    .empty-msg { font-size: 12px; color: var(--muted); padding: 2px 0; }
+
     @media (min-width: 768px) {
       #stream.desktop-open { display: block; }
       .row-del { display: inline-block; }
-      #layout-toggle { display: inline-flex; }
-
-      /* 案A：2ペイン（左サイドバー常時表示） */
-      [data-layout="split"] .app-shell {
-        max-width: 1040px;
-        margin: 16px auto;
-        height: calc(100dvh - 32px);
-        border-radius: 12px;
-        overflow: hidden;
-        box-shadow: 0 12px 32px rgba(0, 0, 0, 0.35);
-        border: 1.5px solid var(--line);
-      }
-      [data-layout="split"] .sidebar {
-        position: static;
-        transform: none;
-        width: 310px;
-        flex-shrink: 0;
-      }
-      [data-layout="split"] #menu-btn { display: none; }
-
-      /* 案B：濃い背景＋中央1枚カード */
-      [data-layout="card"] .app-shell {
-        max-width: 680px;
-        margin: 20px auto;
-        height: calc(100dvh - 40px);
-        border-radius: 12px;
-        overflow: hidden;
-        box-shadow: 0 14px 36px rgba(0, 0, 0, 0.45);
-        border: 2px solid var(--line);
-      }
+      .left-dock { display: flex; }
+      #expiring-mobile-btn { display: none; }
+      .expiring-mobile-sheet.open { display: none; }
+      #stream { padding: 10px 28px 28px 20px; }
+      .header-bar, form, .search-bar { padding-left: 24px; padding-right: 24px; }
     }
   </style>
 </head>
 <body>
-  <div class="overlay" id="overlay"></div>
-
-  <div class="app-shell">
-    <aside class="sidebar" id="sidebar">
-      <div class="panel-section">
-        <div class="panel-title"><span>検索</span></div>
-        <input type="text" id="search-input" class="search-input" placeholder="キーワード..." />
+  <header>
+    <div class="header-bar">
+      <span class="today-label" id="today-label"></span>
+      <div class="header-actions">
+        <button type="button" class="icon-btn" id="expiring-mobile-btn" aria-label="もうすぐ消える">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round">
+            <circle cx="12" cy="12" r="9"></circle>
+            <polyline points="12 7 12 12 15 15"></polyline>
+          </svg>
+          <span class="badge" id="expiring-badge"></span>
+        </button>
+        <button type="button" class="icon-btn" id="search-toggle" aria-label="検索">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+            <circle cx="11" cy="11" r="8"></circle>
+            <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
+          </svg>
+        </button>
+        <button type="button" class="icon-btn" id="settings-toggle" aria-label="設定">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round">
+            <circle cx="12" cy="12" r="3"></circle>
+            <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l-.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9c.26.6.85 1 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"></path>
+          </svg>
+        </button>
       </div>
+    </div>
 
-      <div class="panel-section">
-        <div class="panel-title">
+    <div class="search-bar" id="search-bar">
+      <input type="text" id="search-input" class="search-input" placeholder="キーワード検索..." />
+      <button type="button" class="close-btn" id="search-close" aria-label="検索を閉じる">×</button>
+    </div>
+
+    <div class="expiring-mobile-sheet" id="expiring-mobile-sheet">
+      <div class="card-head" style="margin-bottom:8px;">
+        <span>もうすぐ消える</span>
+        <button type="button" class="danger-btn clear-expiring-btn" style="display:none;">まとめて消す</button>
+      </div>
+      <div class="mini-list expiring-list"></div>
+    </div>
+  </header>
+
+  <div class="workspace">
+    <aside class="left-dock">
+      <div class="expiring-card">
+        <div class="card-head">
           <span>もうすぐ消える</span>
-          <button type="button" id="clear-expiring" class="danger-btn" style="display:none;">まとめて消す</button>
+          <button type="button" class="danger-btn clear-expiring-btn" style="display:none;">まとめて消す</button>
         </div>
-        <div id="expiring-list" class="mini-list"></div>
-      </div>
-
-      <div class="panel-section">
-        <div class="panel-title">
-          <span>ゴミ箱</span>
-          <button type="button" id="empty-trash" class="mini-btn" style="display:none;">空にする</button>
-        </div>
-        <div id="trash-list" class="mini-list"></div>
-      </div>
-
-      <div class="panel-section">
-        <div class="panel-title"><span>設定</span></div>
-        <div class="theme-grid" id="theme-grid">
-          <button type="button" class="theme-btn" data-set-theme="navy" style="background:#1d4ed8;" title="ネイビー"></button>
-          <button type="button" class="theme-btn" data-set-theme="forest" style="background:#15803d;" title="フォレスト"></button>
-          <button type="button" class="theme-btn" data-set-theme="amber" style="background:#c2410c;" title="アンバー"></button>
-          <button type="button" class="theme-btn" data-set-theme="dark" style="background:#18181b; border-color:#52525b;" title="ダーク"></button>
-        </div>
-        <div class="setting-row">
-          <span>自動消失</span>
-          <select id="ttl-select">
-            <option value="3">3日</option>
-            <option value="7">7日</option>
-            <option value="14">14日</option>
-            <option value="30">30日</option>
-          </select>
-        </div>
+        <div class="mini-list expiring-list"></div>
       </div>
     </aside>
 
-    <div class="main-col">
-      <header>
-        <span class="today-label" id="today-label"></span>
-        <div class="header-actions">
-          <button type="button" class="icon-btn" id="layout-toggle">案Bへ切替</button>
-          <button type="button" class="icon-btn" id="menu-btn">管理</button>
-        </div>
-      </header>
-
-      <div id="stream-wrap">
-        <main id="stream" class="desktop-open"></main>
-      </div>
-
-      <div class="footer-wrap">
-        <form id="form">
-          <textarea id="input" rows="1" autofocus></textarea>
-          <button type="submit" aria-label="送信">
-            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
-              <line x1="22" y1="2" x2="11" y2="13"></line>
-              <polygon points="22 2 15 22 11 13 2 9 22 2"></polygon>
-            </svg>
-          </button>
-        </form>
-      </div>
+    <div id="stream-wrap">
+      <main id="stream" class="desktop-open"></main>
     </div>
   </div>
+
+  <div class="footer-wrap">
+    <form id="form">
+      <textarea id="input" rows="1" autofocus></textarea>
+      <button type="submit" aria-label="送信">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
+          <line x1="22" y1="2" x2="11" y2="13"></line>
+          <polygon points="22 2 15 22 11 13 2 9 22 2"></polygon>
+        </svg>
+      </button>
+    </form>
+  </div>
+
+  <div class="overlay" id="overlay"></div>
+  <aside class="drawer" id="drawer">
+    <div class="drawer-head">
+      <span>設定</span>
+      <button type="button" class="close-btn" id="drawer-close" aria-label="閉じる">×</button>
+    </div>
+
+    <div class="panel-section">
+      <div class="panel-title"><span>テーマ</span></div>
+      <div class="theme-grid" id="theme-grid">
+        <button type="button" class="theme-card" data-set-theme="navy">
+          <span class="swatch" style="--sw-bg:#eef2f6; --sw-ac:#1d4ed8;"></span>Navy
+        </button>
+        <button type="button" class="theme-card" data-set-theme="forest">
+          <span class="swatch" style="--sw-bg:#edf3ef; --sw-ac:#15803d;"></span>Forest
+        </button>
+        <button type="button" class="theme-card" data-set-theme="terracotta">
+          <span class="swatch" style="--sw-bg:#f5efe8; --sw-ac:#c2410c;"></span>Terracotta
+        </button>
+        <button type="button" class="theme-card" data-set-theme="burgundy">
+          <span class="swatch" style="--sw-bg:#f5eef0; --sw-ac:#9f1239;"></span>Burgundy
+        </button>
+        <button type="button" class="theme-card" data-set-theme="teal">
+          <span class="swatch" style="--sw-bg:#ebf4f4; --sw-ac:#0f766e;"></span>Teal
+        </button>
+        <button type="button" class="theme-card" data-set-theme="slate">
+          <span class="swatch" style="--sw-bg:#eceef2; --sw-ac:#334155;"></span>Slate
+        </button>
+        <button type="button" class="theme-card" data-set-theme="charcoal">
+          <span class="swatch" style="--sw-bg:#18181b; --sw-ac:#3b82f6;"></span>Charcoal
+        </button>
+        <button type="button" class="theme-card" data-set-theme="midnight">
+          <span class="swatch" style="--sw-bg:#0f172a; --sw-ac:#38bdf8;"></span>Midnight
+        </button>
+      </div>
+    </div>
+
+    <div class="panel-section">
+      <div class="panel-title"><span>自動削除期間</span></div>
+      <div class="ttl-pills" id="ttl-pills">
+        <button type="button" class="ttl-pill" data-ttl="3">3日</button>
+        <button type="button" class="ttl-pill" data-ttl="7">7日</button>
+        <button type="button" class="ttl-pill" data-ttl="14">14日</button>
+        <button type="button" class="ttl-pill" data-ttl="30">30日</button>
+        <button type="button" class="ttl-pill" data-ttl="custom">カスタム</button>
+      </div>
+      <div class="custom-ttl-row" id="custom-ttl-row">
+        <input type="number" id="custom-ttl-input" class="custom-ttl-input" min="1" max="365" />
+        <span>日で自動削除</span>
+      </div>
+    </div>
+
+    <div class="panel-section">
+      <div class="panel-title">
+        <span>ゴミ箱（30日で完全削除）</span>
+        <button type="button" id="empty-trash" class="mini-btn" style="display:none;">空にする</button>
+      </div>
+      <div id="trash-list" class="mini-list"></div>
+    </div>
+  </aside>
 
   <script>
     const KEY_ITEMS = 'dump_items_v3';
     const KEY_TRASH = 'dump_trash_v3';
     const KEY_PREFS = 'dump_prefs_v3';
+    const PRESET_TTLS = [3, 7, 14, 30];
+    const TRASH_TTL_DAYS = 30;
     const SWIPE_THRESHOLD = 48;
 
     const streamWrapEl = document.getElementById('stream-wrap');
     const streamEl = document.getElementById('stream');
     const formEl = document.getElementById('form');
     const inputEl = document.getElementById('input');
-    const sidebarEl = document.getElementById('sidebar');
-    const overlayEl = document.getElementById('overlay');
-    const menuBtn = document.getElementById('menu-btn');
-    const layoutToggle = document.getElementById('layout-toggle');
+    const searchToggle = document.getElementById('search-toggle');
+    const searchBar = document.getElementById('search-bar');
     const searchInput = document.getElementById('search-input');
-    const expiringListEl = document.getElementById('expiring-list');
-    const clearExpiringBtn = document.getElementById('clear-expiring');
+    const searchClose = document.getElementById('search-close');
+    const expiringMobileBtn = document.getElementById('expiring-mobile-btn');
+    const expiringMobileSheet = document.getElementById('expiring-mobile-sheet');
+    const expiringBadge = document.getElementById('expiring-badge');
+    const settingsToggle = document.getElementById('settings-toggle');
+    const drawerEl = document.getElementById('drawer');
+    const drawerClose = document.getElementById('drawer-close');
+    const overlayEl = document.getElementById('overlay');
     const trashListEl = document.getElementById('trash-list');
     const emptyTrashBtn = document.getElementById('empty-trash');
-    const ttlSelect = document.getElementById('ttl-select');
+    const ttlPillsEl = document.getElementById('ttl-pills');
+    const customTtlRow = document.getElementById('custom-ttl-row');
+    const customTtlInput = document.getElementById('custom-ttl-input');
 
     let items = [];
     let trash = [];
-    let prefs = { theme: 'navy', layout: 'split', ttlDays: 7 };
+    let prefs = { theme: 'navy', ttlDays: 7, ttlMode: 'preset' };
     let revealed = false;
 
-    // 今日の日付を左上に表示
     const now = new Date();
     const wdays = ['日', '月', '火', '水', '木', '金', '土'];
     document.getElementById('today-label').textContent =
@@ -567,6 +525,9 @@
       try { items = JSON.parse(localStorage.getItem(KEY_ITEMS) || '[]'); } catch { items = []; }
       try { trash = JSON.parse(localStorage.getItem(KEY_TRASH) || '[]'); } catch { trash = []; }
       try { prefs = Object.assign(prefs, JSON.parse(localStorage.getItem(KEY_PREFS) || '{}')); } catch {}
+      if (prefs.theme === 'amber') prefs.theme = 'terracotta';
+      if (prefs.theme === 'dark') prefs.theme = 'charcoal';
+      if (!PRESET_TTLS.includes(prefs.ttlDays)) prefs.ttlMode = 'custom';
       purgeExpired();
       applyPrefs();
     }
@@ -579,31 +540,50 @@
 
     function applyPrefs() {
       document.documentElement.dataset.theme = prefs.theme;
-      document.documentElement.dataset.layout = prefs.layout;
-      ttlSelect.value = String(prefs.ttlDays);
-      layoutToggle.textContent = prefs.layout === 'split' ? '1枚表示(案B)' : '2ペイン(案A)';
-      document.querySelectorAll('.theme-btn').forEach(btn => {
+      document.querySelectorAll('.theme-card').forEach(btn => {
         btn.classList.toggle('active', btn.dataset.setTheme === prefs.theme);
       });
+      const isCustom = prefs.ttlMode === 'custom' || !PRESET_TTLS.includes(prefs.ttlDays);
+      document.querySelectorAll('.ttl-pill').forEach(btn => {
+        const val = btn.dataset.ttl;
+        const active = isCustom ? val === 'custom' : Number(val) === prefs.ttlDays;
+        btn.classList.toggle('active', active);
+      });
+      customTtlRow.classList.toggle('open', isCustom);
+      if (document.activeElement !== customTtlInput) {
+        customTtlInput.value = String(prefs.ttlDays);
+      }
     }
 
-    // 期限切れを自動でゴミ箱へ
     function purgeExpired() {
       const limitMs = prefs.ttlDays * 86400000;
+      const trashLimitMs = TRASH_TTL_DAYS * 86400000;
       const nowMs = Date.now();
+      const nowIso = new Date(nowMs).toISOString();
+
+      // 期限切れメモをゴミ箱へ移動
       const alive = [];
       for (const item of items) {
         if (nowMs - new Date(item.createdAt).getTime() >= limitMs) {
-          trash.unshift(item);
+          trash.unshift({ ...item, deletedAt: nowIso });
         } else {
           alive.push(item);
         }
       }
       items = alive;
+
+      // ゴミ箱に入ってから30日経過したものを完全削除
+      trash = trash.filter(item => {
+        if (!item.deletedAt) {
+          item.deletedAt = nowIso;
+          return true;
+        }
+        return nowMs - new Date(item.deletedAt).getTime() < trashLimitMs;
+      });
+
       saveAll();
     }
 
-    // 表記揺れ吸収（ひらがな・半角統一）
     function norm(str) {
       return str.toLowerCase()
         .replace(/[ァ-ン]/g, s => String.fromCharCode(s.charCodeAt(0) - 0x60))
@@ -619,7 +599,9 @@
 
     function moveToTrash(id) {
       const target = items.find(x => x.id === id);
-      if (target) trash.unshift(target);
+      if (target) {
+        trash.unshift({ ...target, deletedAt: new Date().toISOString() });
+      }
       items = items.filter(x => x.id !== id);
       saveAll();
       render();
@@ -628,8 +610,9 @@
     function restoreItem(id) {
       const target = trash.find(x => x.id === id);
       if (target) {
-        target.createdAt = new Date().toISOString(); // 復元時に寿命リセット
-        items.push(target);
+        const { deletedAt, ...rest } = target;
+        rest.createdAt = new Date().toISOString();
+        items.push(rest);
       }
       trash = trash.filter(x => x.id !== id);
       saveAll();
@@ -647,7 +630,7 @@
 
     function getExpiringItems() {
       const limitMs = prefs.ttlDays * 86400000;
-      const warnMs = 2 * 86400000; // 残り2日以内
+      const warnMs = prefs.ttlDays <= 2 ? (limitMs * 0.5) : (2 * 86400000);
       const nowMs = Date.now();
       return items.filter(item => {
         const remain = limitMs - (nowMs - new Date(item.createdAt).getTime());
@@ -655,38 +638,44 @@
       });
     }
 
-    function renderSidePanels() {
-      // もうすぐ消える
+    function renderAuxPanels() {
       const exp = getExpiringItems();
-      expiringListEl.innerHTML = '';
-      clearExpiringBtn.style.display = exp.length ? 'inline-block' : 'none';
-      if (!exp.length) {
-        expiringListEl.innerHTML = '<div class="empty-msg">該当なし</div>';
-      } else {
-        for (const item of exp) {
-          const el = document.createElement('div');
-          el.className = 'mini-item';
-          el.innerHTML = `<span class="mini-text"></span>`;
-          el.querySelector('.mini-text').textContent = item.text;
-          const b = document.createElement('button');
-          b.className = 'mini-btn';
-          b.textContent = '消す';
-          b.onclick = () => moveToTrash(item.id);
-          el.appendChild(b);
-          expiringListEl.appendChild(el);
-        }
-      }
+      expiringBadge.textContent = String(exp.length);
+      expiringBadge.classList.toggle('show', exp.length > 0);
 
-      // ゴミ箱
+      document.querySelectorAll('.clear-expiring-btn').forEach(btn => {
+        btn.style.display = exp.length ? 'inline-block' : 'none';
+      });
+
+      document.querySelectorAll('.expiring-list').forEach(listEl => {
+        listEl.innerHTML = '';
+        if (!exp.length) {
+          listEl.innerHTML = '<div class="empty-msg">該当なし</div>';
+        } else {
+          for (const item of exp) {
+            const el = document.createElement('div');
+            el.className = 'mini-item';
+            el.innerHTML = '<span class="mini-text"></span>';
+            el.querySelector('.mini-text').textContent = item.text;
+            const b = document.createElement('button');
+            b.className = 'mini-btn';
+            b.textContent = '消す';
+            b.onclick = () => moveToTrash(item.id);
+            el.appendChild(b);
+            listEl.appendChild(el);
+          }
+        }
+      });
+
       trashListEl.innerHTML = '';
       emptyTrashBtn.style.display = trash.length ? 'inline-block' : 'none';
       if (!trash.length) {
         trashListEl.innerHTML = '<div class="empty-msg">空です</div>';
       } else {
-        for (const item of trash.slice(0, 20)) {
+        for (const item of trash.slice(0, 30)) {
           const el = document.createElement('div');
           el.className = 'mini-item';
-          el.innerHTML = `<span class="mini-text"></span>`;
+          el.innerHTML = '<span class="mini-text"></span>';
           el.querySelector('.mini-text').textContent = item.text;
           const b = document.createElement('button');
           b.className = 'mini-btn';
@@ -699,7 +688,7 @@
     }
 
     function render() {
-      renderSidePanels();
+      renderAuxPanels();
 
       const isDesktop = window.matchMedia('(min-width: 768px)').matches;
       const q = norm(searchInput.value.trim());
@@ -707,9 +696,7 @@
       streamEl.classList.toggle('visible', showStream);
       if (!showStream) return;
 
-      const filtered = q
-        ? items.filter(x => norm(x.text).includes(q))
-        : items;
+      const filtered = q ? items.filter(x => norm(x.text).includes(q)) : items;
 
       streamEl.innerHTML = '';
       let lastDate = '';
@@ -798,7 +785,6 @@
       streamWrapEl.scrollTop = streamWrapEl.scrollHeight;
     }
 
-    // イベント類
     formEl.addEventListener('submit', e => {
       e.preventDefault();
       const text = inputEl.value.trim();
@@ -815,42 +801,89 @@
       }
     });
 
-    function toggleDrawer(open) {
-      sidebarEl.classList.toggle('open', open);
-      overlayEl.classList.toggle('open', open);
+    function toggleSearch(open) {
+      const next = typeof open === 'boolean' ? open : !searchBar.classList.contains('open');
+      searchBar.classList.toggle('open', next);
+      searchToggle.classList.toggle('active', next);
+      if (next) {
+        expiringMobileSheet.classList.remove('open');
+        expiringMobileBtn.classList.remove('active');
+        searchInput.focus();
+      } else {
+        searchInput.value = '';
+        render();
+      }
     }
-    menuBtn.onclick = () => toggleDrawer(true);
-    overlayEl.onclick = () => toggleDrawer(false);
+    searchToggle.onclick = () => toggleSearch();
+    searchClose.onclick = () => toggleSearch(false);
+    searchInput.addEventListener('keydown', e => {
+      if (e.key === 'Escape') toggleSearch(false);
+    });
+    searchInput.addEventListener('input', render);
 
-    layoutToggle.onclick = () => {
-      prefs.layout = prefs.layout === 'split' ? 'card' : 'split';
-      saveAll();
-      applyPrefs();
+    expiringMobileBtn.onclick = () => {
+      const next = !expiringMobileSheet.classList.contains('open');
+      expiringMobileSheet.classList.toggle('open', next);
+      expiringMobileBtn.classList.toggle('active', next);
+      if (next) toggleSearch(false);
     };
 
+    function toggleDrawer(open) {
+      drawerEl.classList.toggle('open', open);
+      overlayEl.classList.toggle('open', open);
+    }
+    settingsToggle.onclick = () => toggleDrawer(true);
+    drawerClose.onclick = () => toggleDrawer(false);
+    overlayEl.onclick = () => toggleDrawer(false);
+
     document.getElementById('theme-grid').addEventListener('click', e => {
-      const btn = e.target.closest('.theme-btn');
+      const btn = e.target.closest('.theme-card');
       if (!btn) return;
       prefs.theme = btn.dataset.setTheme;
       saveAll();
       applyPrefs();
     });
 
-    ttlSelect.onchange = () => {
-      prefs.ttlDays = Number(ttlSelect.value);
-      purgeExpired();
-      render();
-    };
-
-    clearExpiringBtn.onclick = () => {
-      const expIds = new Set(getExpiringItems().map(x => x.id));
-      for (const item of items) {
-        if (expIds.has(item.id)) trash.unshift(item);
+    ttlPillsEl.addEventListener('click', e => {
+      const btn = e.target.closest('.ttl-pill');
+      if (!btn) return;
+      const val = btn.dataset.ttl;
+      if (val === 'custom') {
+        prefs.ttlMode = 'custom';
+        saveAll();
+        applyPrefs();
+        customTtlInput.focus();
+      } else {
+        prefs.ttlMode = 'preset';
+        prefs.ttlDays = Number(val);
+        purgeExpired();
+        applyPrefs();
+        render();
       }
-      items = items.filter(x => !expIds.has(x.id));
-      saveAll();
+    });
+
+    customTtlInput.addEventListener('change', () => {
+      const v = Math.max(1, Math.min(365, parseInt(customTtlInput.value, 10) || 1));
+      prefs.ttlMode = 'custom';
+      prefs.ttlDays = v;
+      customTtlInput.value = String(v);
+      purgeExpired();
+      applyPrefs();
       render();
-    };
+    });
+
+    document.querySelectorAll('.clear-expiring-btn').forEach(btn => {
+      btn.onclick = () => {
+        const nowIso = new Date().toISOString();
+        const expIds = new Set(getExpiringItems().map(x => x.id));
+        for (const item of items) {
+          if (expIds.has(item.id)) trash.unshift({ ...item, deletedAt: nowIso });
+        }
+        items = items.filter(x => !expIds.has(item.id));
+        saveAll();
+        render();
+      };
+    });
 
     emptyTrashBtn.onclick = () => {
       trash = [];
@@ -858,7 +891,6 @@
       render();
     };
 
-    searchInput.addEventListener('input', render);
     window.addEventListener('resize', render);
 
     loadAll();
