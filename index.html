@@ -88,9 +88,7 @@
       display: flex; justify-content: space-between; align-items: center;
       gap: 10px; min-height: 50px;
     }
-    .header-left {
-      display: flex; align-items: center; gap: 10px;
-    }
+    .header-left { display: flex; align-items: center; gap: 10px; }
     .today-label { font-size: 13px; font-weight: 700; color: var(--muted); }
     .sync-status {
       font-size: 11px; color: var(--muted);
@@ -175,7 +173,9 @@
     #stream-wrap {
       flex: 1; overflow-y: auto; overflow-x: hidden;
       width: 100%; -webkit-overflow-scrolling: touch;
+      cursor: pointer;
     }
+    #stream-wrap.revealed { cursor: default; }
     #stream { padding: 8px 18px 24px; display: none; }
     #stream.visible { display: block; }
 
@@ -356,6 +356,7 @@
 
     @media (min-width: 768px) {
       #stream.desktop-open { display: block; }
+      #stream-wrap { cursor: default; }
       .row-del { display: inline-block; }
       .left-dock { display: flex; }
       #expiring-mobile-btn { display: none; }
@@ -399,7 +400,7 @@
         <button type="button" class="icon-btn" id="settings-toggle" aria-label="設定">
           <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round">
             <circle cx="12" cy="12" r="3"></circle>
-            <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l-.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9c.26.6.85 1 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"></path>
+            <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9c.26.6.85 1 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"></path>
           </svg>
         </button>
       </div>
@@ -571,6 +572,10 @@
     document.getElementById('today-label').textContent =
       `${now.getMonth() + 1}/${now.getDate()} (${wdays[now.getDay()]})`;
 
+    function cleanUrl(raw) {
+      return String(raw || '').trim().split('?')[0];
+    }
+
     function isSyncEnabled() {
       return Boolean(syncCfg.url && syncCfg.token);
     }
@@ -585,12 +590,19 @@
       }
     }
 
+    function revealStream() {
+      if (revealed) return;
+      revealed = true;
+      render();
+    }
+
     function loadAll() {
       try { items = JSON.parse(localStorage.getItem(KEY_ITEMS) || '[]'); } catch { items = []; }
       try { trash = JSON.parse(localStorage.getItem(KEY_TRASH) || '[]'); } catch { trash = []; }
       try { prefs = Object.assign(prefs, JSON.parse(localStorage.getItem(KEY_PREFS) || '{}')); } catch {}
       try { syncCfg = Object.assign(syncCfg, JSON.parse(localStorage.getItem(KEY_SYNC) || '{}')); } catch {}
 
+      syncCfg.url = cleanUrl(syncCfg.url);
       if (prefs.theme === 'amber') prefs.theme = 'terracotta';
       if (prefs.theme === 'dark') prefs.theme = 'charcoal';
       if (!PRESET_TTLS.includes(prefs.ttlDays)) prefs.ttlMode = 'custom';
@@ -604,7 +616,7 @@
       render();
 
       if (isSyncEnabled()) {
-        pullFromCloud();
+        pullFromCloud(false);
       } else {
         setSyncState('', 'ローカル', '');
       }
@@ -628,33 +640,49 @@
     }
 
     async function postToCloud(payload) {
-      if (!isSyncEnabled()) return;
+      if (!isSyncEnabled()) return false;
       setSyncState('busy', '保存中…', null);
       try {
         const res = await fetch(syncCfg.url, {
           method: 'POST',
+          redirect: 'follow',
+          headers: { 'Content-Type': 'text/plain;charset=utf-8' },
           body: JSON.stringify({ ...payload, token: syncCfg.token })
         });
         const data = await res.json();
         if (!data.ok) throw new Error(data.error || 'error');
         setSyncState('ok', '同期済', '同期しました');
+        return true;
       } catch (err) {
         const msg = err.message === 'unauthorized' ? '合言葉が違います' : '送信に失敗しました';
         setSyncState('err', '同期エラー', msg, true);
+        return false;
       }
     }
 
-    async function pullFromCloud() {
+    async function pullFromCloud(isInitialConnect = false) {
       if (!isSyncEnabled()) return;
       setSyncState('busy', '同期中…', '読み込み中…');
       try {
         const url = `${syncCfg.url}?token=${encodeURIComponent(syncCfg.token)}`;
-        const res = await fetch(url);
+        const res = await fetch(url, { method: 'GET', redirect: 'follow' });
         const data = await res.json();
         if (!data.ok) throw new Error(data.error || 'error');
 
-        items = Array.isArray(data.items) ? data.items : [];
-        trash = Array.isArray(data.trash) ? data.trash : [];
+        const remoteItems = Array.isArray(data.items) ? data.items : [];
+        const remoteTrash = Array.isArray(data.trash) ? data.trash : [];
+
+        // 初回接続時にシートが空で、ローカルにメモがある場合はシートへ移行する
+        if (isInitialConnect && remoteItems.length === 0 && remoteTrash.length === 0 && items.length > 0) {
+          for (const localItem of items) {
+            await postToCloud({ action: 'add', ...localItem });
+          }
+          setSyncState('ok', '同期済', 'ローカルメモを同期しました');
+          return;
+        }
+
+        items = remoteItems;
+        trash = remoteTrash;
         const purged = purgeExpired(true);
         saveLocal();
         render();
@@ -842,6 +870,7 @@
       const q = norm(searchInput.value.trim());
       const showStream = revealed || isDesktop || q.length > 0;
       streamEl.classList.toggle('visible', showStream);
+      streamWrapEl.classList.toggle('revealed', showStream);
       if (!showStream) return;
 
       const filtered = q ? items.filter(x => norm(x.text).includes(q)) : items;
@@ -933,6 +962,14 @@
       streamWrapEl.scrollTop = streamWrapEl.scrollHeight;
     }
 
+    // 空白タップ or 入力欄からフォーカスが外れたら過去メモを表示
+    streamWrapEl.addEventListener('click', () => {
+      revealStream();
+    });
+    inputEl.addEventListener('blur', () => {
+      revealStream();
+    });
+
     formEl.addEventListener('submit', e => {
       e.preventDefault();
       const text = inputEl.value.trim();
@@ -985,15 +1022,16 @@
     overlayEl.onclick = () => toggleDrawer(false);
 
     syncSaveBtn.onclick = () => {
-      const url = syncUrlInput.value.trim();
+      const url = cleanUrl(syncUrlInput.value);
       const token = syncTokenInput.value.trim();
       if (!url || !token) {
         setSyncState('err', '未設定', 'URLと合言葉の両方を入力してください', true);
         return;
       }
+      syncUrlInput.value = url;
       syncCfg = { url, token };
       saveSyncCfg();
-      pullFromCloud();
+      pullFromCloud(true);
     };
 
     syncDisconnectBtn.onclick = () => {
@@ -1004,7 +1042,7 @@
       setSyncState('', 'ローカル', '同期を解除しました');
     };
 
-    syncRefreshBtn.onclick = () => pullFromCloud();
+    syncRefreshBtn.onclick = () => pullFromCloud(false);
 
     document.getElementById('theme-grid').addEventListener('click', e => {
       const btn = e.target.closest('.theme-card');
@@ -1067,7 +1105,7 @@
 
     document.addEventListener('visibilitychange', () => {
       if (document.visibilityState === 'visible' && isSyncEnabled()) {
-        pullFromCloud();
+        pullFromCloud(false);
       }
     });
 
